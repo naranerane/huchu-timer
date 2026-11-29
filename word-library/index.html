@@ -96,10 +96,11 @@
       isolation: isolate;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      min-height: 262px;
-      padding: clamp(28px, 6vw, 45px) clamp(20px, 6vw, 52px);
+      justify-content: flex-start;
+      align-items: stretch;
+      height: 394px;
+      min-height: 394px;
+      padding: 25px 29px 18px;
       overflow: hidden;
       border: 1px solid rgba(232, 197, 142, .16);
       border-radius: 17px;
@@ -122,7 +123,38 @@
       overflow-wrap: anywhere;
       word-break: keep-all;
     }
-    .source { margin: 22px 0 0; padding-top: 16px; max-width: 100%; border-top: 1px solid var(--line); color: #b5c0cf; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; word-break: keep-all; }
+    .reading-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: grid;
+      align-content: safe center;
+      justify-items: center;
+      scrollbar-width: thin;
+      scrollbar-color: #67758a transparent;
+      padding: 6px 3px;
+    }
+    .reading-content { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; }
+    .source {
+      flex: 0 0 74px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-height: 74px;
+      margin: 0;
+      padding: 12px 6px 1px;
+      border-top: 1px solid var(--line);
+      color: #b5c0cf;
+      font-size: 12px;
+      line-height: 1.65;
+      text-align: center;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+    }
     .message { margin: 0; color: #b8c3d2; font-size: 15px; line-height: 1.75; }
     .reading.flash .quote, .reading.flash .reference, .reading.flash .source { animation: show .25s ease-out; }
     @keyframes show { from { opacity: .25; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -141,7 +173,7 @@
       .header { padding-bottom: 18px; }
       .tab { gap: 4px; padding: 13px 2px; }
       .tab svg { width: 15px; height: 15px; }
-      .reading { min-height: 238px; padding: 31px 17px; }
+      .reading { height: 340px; min-height: 340px; padding: 19px 15px 13px; }
       .quote { font-size: 18px; line-height: 1.88; }
       .actions { grid-template-columns: minmax(0, 1fr) 90px; gap: 7px; }
       .primary { font-size: 15px; }
@@ -210,7 +242,7 @@
     </div>
 
     <section id="reading-panel" class="reading" role="tabpanel" aria-labelledby="tab-gospel" aria-live="polite" aria-atomic="true" aria-busy="true">
-      <p class="message" id="loading">말씀을 불러오는 중입니다.</p>
+      <div class="reading-scroll"><p class="message" id="loading">말씀을 불러오는 중입니다.</p></div>
     </section>
 
     <div class="actions">
@@ -332,7 +364,10 @@
         const message = document.createElement('p');
         message.className = 'message';
         message.textContent = text;
-        panel.replaceChildren(message);
+        const scroll = document.createElement('div');
+        scroll.className = 'reading-scroll';
+        scroll.append(message);
+        panel.replaceChildren(scroll);
       }
 
       function syncButtons(state) {
@@ -382,13 +417,20 @@
             chapterLink.addEventListener('click', () => openChapter(active, item));
             nodes.push(chapterLink);
           }
+          const inner = document.createElement('div');
+          inner.className = 'reading-content';
+          inner.replaceChildren(...nodes);
+          const scroll = document.createElement('div');
+          scroll.className = 'reading-scroll';
+          scroll.append(inner);
+          const children = [scroll];
           if (item.source) {
             const source = document.createElement('p');
             source.className = 'source';
             source.textContent = `출처 · ${item.source}`;
-            nodes.push(source);
+            children.push(source);
           }
-          panel.replaceChildren(...nodes);
+          panel.replaceChildren(...children);
           panel.classList.remove('flash');
           void panel.offsetWidth;
           panel.classList.add('flash');
