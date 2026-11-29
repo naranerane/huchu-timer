@@ -90,9 +90,8 @@
       box-shadow: 0 3px 8px rgba(0, 0, 0, .13);
     }
     .tab svg { width: 18px; height: 18px; flex: none; }
-    .section-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 25px 2px 13px; }
-    .section-name { margin: 0; color: #f3e8d7; font-size: 17px; font-weight: 750; letter-spacing: -.045em; }
     .reading {
+      margin-top: 19px;
       position: relative;
       isolation: isolate;
       display: flex;
@@ -142,7 +141,6 @@
       .header { padding-bottom: 18px; }
       .tab { gap: 4px; padding: 13px 2px; }
       .tab svg { width: 15px; height: 15px; }
-      .section-top { padding-top: 19px; }
       .reading { min-height: 238px; padding: 31px 17px; }
       .quote { font-size: 18px; line-height: 1.88; }
       .actions { grid-template-columns: minmax(0, 1fr) 90px; gap: 7px; }
@@ -209,12 +207,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17h6M10 20h4M12 3a7 7 0 0 0-4 12.7c.7.5 1 1.1 1 1.3h6c0-.2.3-.8 1-1.3A7 7 0 0 0 12 3Z"/><path d="M12 1v1M4 4l1.5 1.5M20 4l-1.5 1.5M2 11h2M20 11h2"/></svg>
         잠언서
       </button>
-    </div>
-
-    <div class="section-top">
-      <div>
-        <h2 class="section-name" id="section-name">신약성경</h2>
-      </div>
     </div>
 
     <section id="reading-panel" class="reading" role="tabpanel" aria-labelledby="tab-gospel" aria-live="polite" aria-atomic="true" aria-busy="true">
@@ -522,7 +514,6 @@
           if (selected && focus) tab.focus();
         }
         panel.setAttribute('aria-labelledby', `tab-${key}`);
-        document.getElementById('section-name').textContent = configs[key].name;
         render();
         ensureLoaded(key);
       }
