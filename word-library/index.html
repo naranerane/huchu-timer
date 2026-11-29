@@ -140,9 +140,6 @@
     .secondary { border: 1px solid rgba(232, 197, 142, .23); background: #242c39; color: #e2d2ba; font-size: 14px; font-weight: 650; }
     .secondary:hover:not(:disabled) { background: #303949; }
     .actions svg { width: 19px; height: 19px; flex: none; }
-    .below { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 17px 2px 0; color: #8492a4; font-size: 12px; }
-    .below p { margin: 0; }
-    .below .attribution { text-align: right; }
     @media (max-width: 480px) {
       body { padding: 7px; }
       .app { border-radius: 17px; padding: 17px 12px 15px; }
@@ -155,7 +152,6 @@
       .quote { font-size: 18px; line-height: 1.88; }
       .actions { grid-template-columns: minmax(0, 1fr) 90px; gap: 7px; }
       .primary { font-size: 15px; }
-      .below { align-items: flex-start; font-size: 11px; }
     }
 
     .reference-button { border: 0; border-bottom: 1px dashed rgba(232, 197, 142, .55); border-radius: 0; background: none; padding: 0 0 4px; cursor: pointer; }
@@ -244,10 +240,6 @@
         <span id="copy-label">복사</span>
       </button>
     </div>
-    <footer class="below">
-      <p id="count" role="status">말씀을 준비하고 있습니다</p>
-      <p class="attribution" id="attribution">성경전서 개역한글판</p>
-    </footer>
   </main>
 
 
@@ -278,9 +270,9 @@
       'use strict';
       const newTestamentBooks = ["마태복음","마가복음","누가복음","요한복음","사도행전","로마서","고린도전서","고린도후서","갈라디아서","에베소서","빌립보서","골로새서","데살로니가전서","데살로니가후서","디모데전서","디모데후서","디도서","빌레몬서","히브리서","야고보서","베드로전서","베드로후서","요한1서","요한2서","요한3서","유다서","요한계시록"];
       const configs = {
-        gospel: { name: '신약성경', desc: '신약 27권 전체에서 만나는 생명의 말씀', scope: '개역한글 · 27권', label: '다른 말씀 뽑기', attribution: '성경전서 개역한글판' },
-        quotes: { name: '생명의 어록', desc: '삶에 새기는 생명의 한마디', scope: '생명의 어록 모음', label: '다른 어록 뽑기', attribution: '생명의 어록 · 출처 포함' },
-        proverbs: { name: '잠언서', desc: '하루를 이끄는 지혜의 말씀', scope: '개역한글 · 31장', label: '다른 잠언 뽑기', attribution: '성경전서 개역한글판' }
+        gospel: { name: '신약성경', desc: '신약 27권 전체에서 만나는 생명의 말씀', scope: '개역한글 · 27권', label: '다른 말씀 뽑기' },
+        quotes: { name: '생명의 어록', desc: '삶에 새기는 생명의 한마디', scope: '생명의 어록 모음', label: '다른 어록 뽑기' },
+        proverbs: { name: '잠언서', desc: '하루를 이끄는 지혜의 말씀', scope: '개역한글 · 31장', label: '다른 잠언 뽑기' }
       };
       const states = Object.fromEntries(Object.keys(configs).map(key => [key, { items: null, promise: null, last: -1, current: null, error: false }]));
       const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
@@ -289,7 +281,6 @@
       const drawLabel = document.getElementById('draw-label');
       const copyButton = document.getElementById('copy');
       const copyLabel = document.getElementById('copy-label');
-      const countLabel = document.getElementById('count');
       const chapterDialog = document.getElementById('chapter-dialog');
       const chapterTitle = document.getElementById('chapter-title');
       const bookSelect = document.getElementById('chapter-book');
@@ -367,7 +358,6 @@
         drawLabel.textContent = state.error ? '다시 불러오기' : usable ? configs[active].label : '불러오는 중';
         copyButton.disabled = !usable;
         copyLabel.textContent = '복사';
-        countLabel.textContent = state.items ? `${state.items.length.toLocaleString('ko-KR')}개의 ${active === 'quotes' ? '어록' : '구절'} 중 무작위로 선정` : state.error ? '데이터 연결을 확인해 주세요' : '말씀을 준비하고 있습니다';
       }
 
       function draw(key) {
@@ -544,7 +534,6 @@
         document.getElementById('section-name').textContent = configs[key].name;
         document.getElementById('section-desc').textContent = configs[key].desc;
         document.getElementById('scope').textContent = configs[key].scope;
-        document.getElementById('attribution').textContent = configs[key].attribution;
         render();
         ensureLoaded(key);
       }
