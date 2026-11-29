@@ -157,6 +157,44 @@
       .primary { font-size: 15px; }
       .below { align-items: flex-start; font-size: 11px; }
     }
+
+    .reference-button { border: 0; border-bottom: 1px dashed rgba(232, 197, 142, .55); border-radius: 0; background: none; padding: 0 0 4px; cursor: pointer; }
+    .reference-button:hover { color: #ffe0aa; border-bottom-color: #ffe0aa; }
+    .chapter-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; padding: 10px 16px; border: 1px solid rgba(232, 197, 142, .35); border-radius: 999px; background: rgba(232, 197, 142, .08); color: #f0d4a8; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .chapter-link:hover { background: rgba(232, 197, 142, .16); }
+    .chapter-link svg { width: 17px; height: 17px; }
+    .chapter-dialog { width: min(740px, calc(100% - 20px)); max-width: 740px; max-height: 92dvh; margin: auto; padding: 0; border: 1px solid rgba(232, 197, 142, .25); border-radius: 19px; background: #19222f; color: var(--text); box-shadow: 0 35px 100px rgba(0,0,0,.64); overflow: hidden; }
+    .chapter-dialog::backdrop { background: rgba(4, 8, 14, .83); backdrop-filter: blur(5px); }
+    .chapter-shell { display: grid; grid-template-rows: auto auto minmax(0,1fr) auto; height: min(780px, 90dvh); }
+    .chapter-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 25px 27px 17px; border-bottom: 1px solid var(--line); }
+    .chapter-eyebrow { margin: 0 0 7px; color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+    .chapter-title { margin: 0; font-size: clamp(22px, 4.5vw, 27px); letter-spacing: -.04em; }
+    .close-chapter { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 11px; background: #293443; color: #e3e8ef; font-size: 24px; cursor: pointer; }
+    .close-chapter:hover { background: #38465a; }
+    .chapter-selects { display: grid; grid-template-columns: minmax(0,1fr) minmax(105px, .45fr); gap: 10px; padding: 14px 27px; border-bottom: 1px solid var(--line); }
+    .chapter-selects label { display: block; margin-bottom: 5px; color: #aab7c9; font-size: 12px; }
+    .chapter-selects select { width: 100%; min-height: 41px; padding: 8px 32px 8px 11px; border: 1px solid #4a5566; border-radius: 9px; appearance: none; background: #263243 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d8c19b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 11px center / 16px no-repeat; color: #f2f0eb; font-size: 14px; font-family: inherit; }
+    .chapter-selects select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .chapter-verses { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px 27px 27px; scrollbar-color: #566579 transparent; }
+    .chapter-verse { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 12px; margin: 0 0 5px; padding: 12px 11px; border-left: 2px solid transparent; border-radius: 9px; color: #e5eaf0; font-size: 17px; line-height: 1.85; letter-spacing: -.025em; word-break: keep-all; overflow-wrap: anywhere; }
+    .chapter-verse-number { padding-top: 2px; color: #a2b0c3; font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .chapter-verse.is-selected { border-left-color: var(--gold); background: rgba(232, 197, 142, .115); color: #fff6e8; }
+    .chapter-verse.is-selected .chapter-verse-number { color: #f1d5a6; }
+    .chapter-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 27px; border-top: 1px solid var(--line); background: #1b2532; }
+    .chapter-nav { min-width: 103px; padding: 10px 12px; border: 1px solid rgba(232, 197, 142, .3); border-radius: 10px; background: #303847; color: #f3e1c4; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .chapter-nav:hover:not(:disabled) { background: #3a4455; }
+    .chapter-nav:disabled { opacity: .35; cursor: not-allowed; }
+    .chapter-position { color: #a7b3c2; font-size: 12px; white-space: nowrap; }
+    @media (max-width: 480px) {
+      .chapter-dialog { border-radius: 14px; width: calc(100% - 10px); }
+      .chapter-header { padding: 18px 15px 14px; }
+      .chapter-selects { padding: 12px 15px; gap: 7px; }
+      .chapter-verses { padding: 10px 12px 18px; }
+      .chapter-verse { grid-template-columns: 25px minmax(0,1fr); gap: 9px; padding: 10px 7px; font-size: 16px; line-height: 1.83; }
+      .chapter-footer { padding: 12px 15px; }
+      .chapter-nav { min-width: 87px; padding: 10px 8px; font-size: 13px; }
+      .chapter-position { font-size: 11px; }
+    }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -212,6 +250,29 @@
     </footer>
   </main>
 
+
+  <dialog id="chapter-dialog" class="chapter-dialog" aria-labelledby="chapter-title">
+    <div class="chapter-shell">
+      <header class="chapter-header">
+        <div>
+          <p class="chapter-eyebrow">성경 전체 읽기 · 개역한글</p>
+          <h2 class="chapter-title" id="chapter-title">성경 읽기</h2>
+        </div>
+        <button class="close-chapter" id="close-chapter" type="button" aria-label="성경 읽기 닫기">×</button>
+      </header>
+      <div class="chapter-selects">
+        <div><label for="chapter-book">성경</label><select id="chapter-book" aria-label="성경 권 선택"></select></div>
+        <div><label for="chapter-number">장</label><select id="chapter-number" aria-label="장 선택"></select></div>
+      </div>
+      <div class="chapter-verses" id="chapter-verses" tabindex="0" aria-label="선택한 장 전체 성경 구절"></div>
+      <footer class="chapter-footer">
+        <button id="previous-chapter" class="chapter-nav" type="button">이전 장</button>
+        <span class="chapter-position" id="chapter-position"></span>
+        <button id="following-chapter" class="chapter-nav" type="button">다음 장</button>
+      </footer>
+    </div>
+  </dialog>
+
   <script>
     (() => {
       'use strict';
@@ -229,6 +290,15 @@
       const copyButton = document.getElementById('copy');
       const copyLabel = document.getElementById('copy-label');
       const countLabel = document.getElementById('count');
+      const chapterDialog = document.getElementById('chapter-dialog');
+      const chapterTitle = document.getElementById('chapter-title');
+      const bookSelect = document.getElementById('chapter-book');
+      const chapterSelect = document.getElementById('chapter-number');
+      const chapterVerses = document.getElementById('chapter-verses');
+      const chapterPosition = document.getElementById('chapter-position');
+      const previousChapterButton = document.getElementById('previous-chapter');
+      const followingChapterButton = document.getElementById('following-chapter');
+      const chapterView = { key: null, index: -1, selectedVerse: null };
       let active = 'gospel';
       let copyTimer;
 
@@ -253,7 +323,7 @@
           for (const verse of chapter.verses || []) {
             const body = typeof verse.text === 'string' ? verse.text.trim() : '';
             if (body && !/^[（(]?\s*없음\s*[）)]?$/.test(body)) {
-              entries.push({ reference: `${expectedBook} ${chapter.chapter}:${verse.verse}`, text: cleanText(body) });
+              entries.push({ book: expectedBook, chapter: Number(chapter.chapter), verse: Number(verse.verse), reference: `${expectedBook} ${chapter.chapter}:${verse.verse}`, text: cleanText(body) });
             }
           }
         }
@@ -318,15 +388,27 @@
         if (item) {
           const nodes = [];
           if (item.reference) {
-            const reference = document.createElement('p');
-            reference.className = 'reference';
+            const reference = document.createElement('button');
+            reference.type = 'button';
+            reference.className = 'reference reference-button';
             reference.textContent = item.reference;
+            reference.title = '이 성구가 있는 장 전체 읽기';
+            reference.setAttribute('aria-label', item.reference + ', 해당 장 전체 읽기');
+            reference.addEventListener('click', () => openChapter(active, item));
             nodes.push(reference);
           }
           const quote = document.createElement('blockquote');
           quote.className = 'quote';
           quote.textContent = item.text;
           nodes.push(quote);
+          if (item.book) {
+            const chapterLink = document.createElement('button');
+            chapterLink.type = 'button';
+            chapterLink.className = 'chapter-link';
+            chapterLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14M3 18V5a2 2 0 0 1 2-2h4a3 3 0 0 1 3 3 3 3 0 0 1 3-3h4a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2h-4a3 3 0 0 0-3 3 3 3 0 0 0-3-3H5a2 2 0 0 0-2 2Z"/></svg><span>이 장 전체 보기</span>';
+            chapterLink.addEventListener('click', () => openChapter(active, item));
+            nodes.push(chapterLink);
+          }
           if (item.source) {
             const source = document.createElement('p');
             source.className = 'source';
@@ -350,6 +432,7 @@
         state.error = false;
         state.promise = fetchItems(key).then(items => {
           state.items = items;
+          if (key !== 'quotes') state.chapters = buildChapters(items);
           state.error = false;
           draw(key);
         }).catch(error => {
@@ -359,6 +442,94 @@
         }).finally(() => { state.promise = null; });
         return state.promise;
       }
+
+
+      function buildChapters(items) {
+        const chapters = [];
+        for (const item of items) {
+          if (!item.book || !Number.isInteger(item.chapter) || !Number.isInteger(item.verse)) continue;
+          const last = chapters[chapters.length - 1];
+          if (last && last.book === item.book && last.chapter === item.chapter) {
+            last.verses.push(item);
+          } else {
+            chapters.push({ book: item.book, chapter: item.chapter, verses: [item] });
+          }
+        }
+        return chapters;
+      }
+
+      function openChapter(key, verse) {
+        const state = states[key];
+        const chapters = state.chapters || [];
+        const index = chapters.findIndex(chapter => chapter.book === verse.book && chapter.chapter === verse.chapter);
+        if (index < 0) return;
+        chapterView.key = key;
+        chapterView.index = index;
+        chapterView.selectedVerse = verse.verse;
+        if (!chapterDialog.open) chapterDialog.showModal();
+        renderChapter();
+      }
+
+      function moveChapter(index) {
+        const chapters = states[chapterView.key].chapters || [];
+        if (index < 0 || index >= chapters.length) return;
+        chapterView.index = index;
+        chapterView.selectedVerse = null;
+        renderChapter();
+      }
+
+      function renderChapter() {
+        const chapters = states[chapterView.key].chapters || [];
+        const chapter = chapters[chapterView.index];
+        if (!chapter) return;
+        chapterTitle.textContent = chapter.book + ' ' + chapter.chapter + '장';
+        const bookNames = Array.from(new Set(chapters.map(item => item.book)));
+        bookSelect.replaceChildren(...bookNames.map(name => new Option(name, name)));
+        bookSelect.value = chapter.book;
+        const bookChapters = chapters.filter(item => item.book === chapter.book);
+        chapterSelect.replaceChildren(...bookChapters.map(item => new Option(item.chapter + '장', String(item.chapter))));
+        chapterSelect.value = String(chapter.chapter);
+
+        const rows = chapter.verses.map(item => {
+          const row = document.createElement('p');
+          row.className = 'chapter-verse';
+          const number = document.createElement('span');
+          number.className = 'chapter-verse-number';
+          number.textContent = String(item.verse);
+          const text = document.createElement('span');
+          text.textContent = item.text;
+          row.append(number, text);
+          if (item.verse === chapterView.selectedVerse) {
+            row.classList.add('is-selected');
+            row.setAttribute('aria-label', '선택한 구절 ' + item.verse + '절');
+          }
+          return row;
+        });
+        chapterVerses.replaceChildren(...rows);
+        chapterVerses.scrollTop = 0;
+        if (chapterView.selectedVerse !== null) {
+          const selected = chapterVerses.querySelector('.is-selected');
+          if (selected) requestAnimationFrame(() => {
+            chapterVerses.scrollTop = Math.max(0, selected.offsetTop - chapterVerses.offsetTop - chapterVerses.clientHeight / 3);
+          });
+        }
+        previousChapterButton.disabled = chapterView.index === 0;
+        followingChapterButton.disabled = chapterView.index === chapters.length - 1;
+        chapterPosition.textContent = (chapterView.index + 1) + ' / ' + chapters.length + '장';
+      }
+
+      document.getElementById('close-chapter').addEventListener('click', () => chapterDialog.close());
+      chapterDialog.addEventListener('click', event => { if (event.target === chapterDialog) chapterDialog.close(); });
+      previousChapterButton.addEventListener('click', () => moveChapter(chapterView.index - 1));
+      followingChapterButton.addEventListener('click', () => moveChapter(chapterView.index + 1));
+      bookSelect.addEventListener('change', () => {
+        const index = states[chapterView.key].chapters.findIndex(chapter => chapter.book === bookSelect.value);
+        moveChapter(index);
+      });
+      chapterSelect.addEventListener('change', () => {
+        const index = states[chapterView.key].chapters.findIndex(chapter => chapter.book === bookSelect.value && chapter.chapter === Number(chapterSelect.value));
+        moveChapter(index);
+      });
 
       function selectTab(key, focus = false) {
         if (!configs[key]) return;
