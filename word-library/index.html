@@ -55,9 +55,7 @@
       font-size: 25px;
       line-height: 1;
     }
-    .eyebrow { font-size: 11px; letter-spacing: .22em; color: var(--gold); font-weight: 700; }
     h1 { margin: 9px 0 5px; font-size: clamp(25px, 5vw, 32px); font-weight: 750; letter-spacing: -.065em; }
-    .subtitle { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -94,8 +92,6 @@
     .tab svg { width: 18px; height: 18px; flex: none; }
     .section-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 25px 2px 13px; }
     .section-name { margin: 0; color: #f3e8d7; font-size: 17px; font-weight: 750; letter-spacing: -.045em; }
-    .section-desc { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .scope { flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; color: #b9c4d4; font-size: 11px; white-space: nowrap; }
     .reading {
       position: relative;
       isolation: isolate;
@@ -147,7 +143,6 @@
       .tab { gap: 4px; padding: 13px 2px; }
       .tab svg { width: 15px; height: 15px; }
       .section-top { padding-top: 19px; }
-      .scope { padding: 5px 7px; font-size: 10px; }
       .reading { min-height: 238px; padding: 31px 17px; }
       .quote { font-size: 18px; line-height: 1.88; }
       .actions { grid-template-columns: minmax(0, 1fr) 90px; gap: 7px; }
@@ -198,9 +193,7 @@
   <main class="app">
     <header class="header">
       <div class="mark" aria-hidden="true">✦</div>
-      <div class="eyebrow">DAILY BREAD</div>
       <h1>생명의 양식</h1>
-      <p class="subtitle">마음에 머무는 한 구절, 오늘의 작은 묵상</p>
     </header>
 
     <div class="tabs" role="tablist" aria-label="말씀 종류 선택">
@@ -221,9 +214,7 @@
     <div class="section-top">
       <div>
         <h2 class="section-name" id="section-name">신약성경</h2>
-        <p class="section-desc" id="section-desc">신약 27권 전체에서 만나는 생명의 말씀</p>
       </div>
-      <span class="scope" id="scope">개역한글 · 27권</span>
     </div>
 
     <section id="reading-panel" class="reading" role="tabpanel" aria-labelledby="tab-gospel" aria-live="polite" aria-atomic="true" aria-busy="true">
@@ -270,9 +261,9 @@
       'use strict';
       const newTestamentBooks = ["마태복음","마가복음","누가복음","요한복음","사도행전","로마서","고린도전서","고린도후서","갈라디아서","에베소서","빌립보서","골로새서","데살로니가전서","데살로니가후서","디모데전서","디모데후서","디도서","빌레몬서","히브리서","야고보서","베드로전서","베드로후서","요한1서","요한2서","요한3서","유다서","요한계시록"];
       const configs = {
-        gospel: { name: '신약성경', desc: '신약 27권 전체에서 만나는 생명의 말씀', scope: '개역한글 · 27권', label: '다른 말씀 뽑기' },
-        quotes: { name: '생명의 어록', desc: '삶에 새기는 생명의 한마디', scope: '생명의 어록 모음', label: '다른 어록 뽑기' },
-        proverbs: { name: '잠언서', desc: '하루를 이끄는 지혜의 말씀', scope: '개역한글 · 31장', label: '다른 잠언 뽑기' }
+        gospel: { name: '신약성경', label: '다른 말씀 뽑기' },
+        quotes: { name: '생명의 어록', label: '다른 어록 뽑기' },
+        proverbs: { name: '잠언서', label: '다른 잠언 뽑기' }
       };
       const states = Object.fromEntries(Object.keys(configs).map(key => [key, { items: null, promise: null, last: -1, current: null, error: false }]));
       const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
@@ -532,8 +523,6 @@
         }
         panel.setAttribute('aria-labelledby', `tab-${key}`);
         document.getElementById('section-name').textContent = configs[key].name;
-        document.getElementById('section-desc').textContent = configs[key].desc;
-        document.getElementById('scope').textContent = configs[key].scope;
         render();
         ensureLoaded(key);
       }
