@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#10151e">
   <title>말씀 서재 | 랜덤 말씀 · 생명의 어록</title>
-  <meta name="description" content="4복음서, 생명의 어록, 잠언서를 한곳에서 만나는 랜덤 말씀 서재">
+  <meta name="description" content="신약성경, 생명의 어록, 잠언서를 한곳에서 만나는 랜덤 말씀 서재">
   <style>
     :root {
       color-scheme: dark;
@@ -172,7 +172,7 @@
     <div class="tabs" role="tablist" aria-label="말씀 종류 선택">
       <button id="tab-gospel" class="tab" role="tab" aria-controls="reading-panel" aria-selected="true" tabindex="0" data-tab="gospel" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14M3 18V5a2 2 0 0 1 2-2h4a3 3 0 0 1 3 3 3 3 0 0 1 3-3h4a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2h-4a3 3 0 0 0-3 3 3 3 0 0 0-3-3H5a2 2 0 0 0-2 2Z"/></svg>
-        4복음서
+        신약성경
       </button>
       <button id="tab-quotes" class="tab" role="tab" aria-controls="reading-panel" aria-selected="false" tabindex="-1" data-tab="quotes" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h6v9H3v-6a9 9 0 0 1 9-9M14 11h6v9h-7v-6a9 9 0 0 1 9-9"/></svg>
@@ -186,10 +186,10 @@
 
     <div class="section-top">
       <div>
-        <h2 class="section-name" id="section-name">4복음서</h2>
-        <p class="section-desc" id="section-desc">예수님의 생애와 가르침을 만나는 말씀</p>
+        <h2 class="section-name" id="section-name">신약성경</h2>
+        <p class="section-desc" id="section-desc">신약 27권 전체에서 만나는 생명의 말씀</p>
       </div>
-      <span class="scope" id="scope">개역한글 · 4권</span>
+      <span class="scope" id="scope">개역한글 · 27권</span>
     </div>
 
     <section id="reading-panel" class="reading" role="tabpanel" aria-labelledby="tab-gospel" aria-live="polite" aria-atomic="true" aria-busy="true">
@@ -215,9 +215,9 @@
   <script>
     (() => {
       'use strict';
-      const gospelBooks = ['마태복음', '마가복음', '누가복음', '요한복음'];
+      const newTestamentBooks = ["마태복음","마가복음","누가복음","요한복음","사도행전","로마서","고린도전서","고린도후서","갈라디아서","에베소서","빌립보서","골로새서","데살로니가전서","데살로니가후서","디모데전서","디모데후서","디도서","빌레몬서","히브리서","야고보서","베드로전서","베드로후서","요한1서","요한2서","요한3서","유다서","요한계시록"];
       const configs = {
-        gospel: { name: '4복음서', desc: '예수님의 생애와 가르침을 만나는 말씀', scope: '개역한글 · 4권', label: '다른 말씀 뽑기', attribution: '성경전서 개역한글판' },
+        gospel: { name: '신약성경', desc: '신약 27권 전체에서 만나는 생명의 말씀', scope: '개역한글 · 27권', label: '다른 말씀 뽑기', attribution: '성경전서 개역한글판' },
         quotes: { name: '생명의 어록', desc: '삶에 새기는 생명의 한마디', scope: '생명의 어록 모음', label: '다른 어록 뽑기', attribution: '생명의 어록 · 출처 포함' },
         proverbs: { name: '잠언서', desc: '하루를 이끄는 지혜의 말씀', scope: '개역한글 · 31장', label: '다른 잠언 뽑기', attribution: '성경전서 개역한글판' }
       };
@@ -269,8 +269,8 @@
 
       async function fetchItems(key) {
         if (key === 'gospel') {
-          const books = await Promise.all(gospelBooks.map(book => getJson('../bible-random/data/' + encodeURIComponent(book) + '.json')));
-          return books.flatMap((data, index) => scriptureEntries(data, gospelBooks[index]));
+          const books = await Promise.all(newTestamentBooks.map(book => getJson('../bible-random/data/' + encodeURIComponent(book) + '.json')));
+          return books.flatMap((data, index) => scriptureEntries(data, newTestamentBooks[index]));
         }
         if (key === 'proverbs') {
           const data = await getJson('../proverbs-random/data/' + encodeURIComponent('잠언') + '.json');
