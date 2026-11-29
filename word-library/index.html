@@ -112,6 +112,7 @@
     .reading::before { top: 18px; left: 18px; border-top: 1px solid var(--gold); border-left: 1px solid var(--gold); border-radius: 6px 0 0 0; }
     .reading::after { right: 18px; bottom: 18px; border-right: 1px solid var(--gold); border-bottom: 1px solid var(--gold); border-radius: 0 0 6px 0; }
     .reference { margin: 0 0 21px; color: var(--gold); font-size: 14px; font-weight: 750; letter-spacing: -.02em; }
+    .quote-source { max-width: 100%; padding-bottom: 4px; border-bottom: 1px dashed rgba(232, 197, 142, .55); line-height: 1.55; overflow-wrap: anywhere; word-break: keep-all; }
     .quote {
       width: 100%;
       margin: 0;
@@ -135,26 +136,8 @@
       padding: 6px 3px;
     }
     .reading-content { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; }
-    .source {
-      flex: 0 0 62px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      max-height: 62px;
-      margin: 0;
-      padding: 12px 6px 1px;
-      border-top: 1px solid var(--line);
-      color: #b5c0cf;
-      font-size: 12px;
-      line-height: 1.65;
-      text-align: center;
-      overflow: visible;
-      overflow-wrap: anywhere;
-      word-break: keep-all;
-    }
     .message { margin: 0; color: #b8c3d2; font-size: 15px; line-height: 1.75; }
-    .reading.flash .quote, .reading.flash .reference, .reading.flash .source { animation: show .25s ease-out; }
+    .reading.flash .quote, .reading.flash .reference { animation: show .25s ease-out; }
     @keyframes show { from { opacity: .25; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     .actions { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 10px; margin-top: 13px; }
     .primary, .secondary { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; border-radius: 12px; cursor: pointer; transition: background .2s, transform .15s; }
@@ -379,14 +362,20 @@
           position: 'fixed', top: '-10000px', left: '-10000px',
           width: contentWidth + 'px', visibility: 'hidden', pointerEvents: 'none'
         });
+        const sourceSample = document.createElement('p');
+        sourceSample.className = 'reference quote-source';
         const sample = document.createElement('blockquote');
         sample.className = 'quote';
-        probe.append(sample);
+        probe.append(sourceSample, sample);
         document.body.append(probe);
-        let longestQuote = 0;
+        const sourceMargin = parseFloat(getComputedStyle(sourceSample).marginBottom) || 0;
+        let longestQuoteStack = 0;
         for (const record of quoteRecords) {
+          sourceSample.textContent = record.source || '';
+          sourceSample.hidden = !record.source;
           sample.textContent = record.text;
-          longestQuote = Math.max(longestQuote, sample.scrollHeight);
+          const sourceHeight = record.source ? sourceSample.scrollHeight + sourceMargin : 0;
+          longestQuoteStack = Math.max(longestQuoteStack, sample.scrollHeight + sourceHeight);
         }
         let longestVerse = 0;
         const scriptures = [...(states.gospel.items || []), ...(states.proverbs.items || [])];
@@ -397,7 +386,7 @@
         }
         probe.remove();
         const cardPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-        const quoteNeeds = longestQuote + cardPadding + 62 + 28 + 16;
+        const quoteNeeds = longestQuoteStack + cardPadding + 28 + 16;
         const verseNeeds = longestVerse + cardPadding + 115 + 28 + 16;
         const minimum = window.innerWidth <= 480 ? 490 : window.innerWidth <= 700 ? 440 : 360;
         const height = Math.ceil(Math.max(minimum, quoteNeeds, verseNeeds));
@@ -457,6 +446,12 @@
             reference.addEventListener('click', () => openChapter(active, item));
             nodes.push(reference);
           }
+          if (item.source) {
+            const source = document.createElement('p');
+            source.className = 'reference quote-source';
+            source.textContent = item.source;
+            nodes.push(source);
+          }
           const quote = document.createElement('blockquote');
           quote.className = 'quote';
           quote.textContent = item.text;
@@ -475,14 +470,7 @@
           const scroll = document.createElement('div');
           scroll.className = 'reading-scroll';
           scroll.append(inner);
-          const children = [scroll];
-          if (item.source) {
-            const source = document.createElement('p');
-            source.className = 'source';
-            source.textContent = `출처 · ${item.source}`;
-            children.push(source);
-          }
-          panel.replaceChildren(...children);
+          panel.replaceChildren(scroll);
           panel.classList.remove('flash');
           void panel.offsetWidth;
           panel.classList.add('flash');
@@ -635,7 +623,7 @@
       copyButton.addEventListener('click', async () => {
         const item = states[active].current;
         if (!item) return;
-        const text = [item.text, item.reference || (item.source ? '출처 · ' + item.source : '')].filter(Boolean).join('\n\n');
+        const text = [item.text, item.reference || item.source || ''].filter(Boolean).join('\n\n');
         try {
           if (!navigator.clipboard || !navigator.clipboard.writeText) throw Error('Clipboard API unavailable');
           await navigator.clipboard.writeText(text);
