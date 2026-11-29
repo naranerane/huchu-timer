@@ -312,7 +312,7 @@
         for (const chapter of data.chapters) {
           for (const verse of chapter.verses || []) {
             const body = typeof verse.text === 'string' ? verse.text.trim() : '';
-            if (body && !/^[（(]?\s*없음\s*[）)]?$/.test(body)) {
+            if (body) {
               entries.push({ book: expectedBook, chapter: Number(chapter.chapter), verse: Number(verse.verse), reference: `${expectedBook} ${chapter.chapter}:${verse.verse}`, text: cleanText(body) });
             }
           }
@@ -486,8 +486,15 @@
         if (state.promise) return state.promise;
         state.error = false;
         state.promise = fetchItems(key).then(items => {
-          state.items = items;
-          if (key !== 'quotes') state.chapters = buildChapters(items);
+          if (key !== 'quotes') {
+            state.chapters = buildChapters(items);
+            // Keep (없음) under its original verse number in the full-chapter view,
+            // but exclude it from the random selection pool.
+            state.items = items.filter(item => !/^[（(]?\s*없음\s*[）)]?$/.test(item.text));
+            if (!state.items.length) throw Error('뽑을 수 있는 성경 구절이 없습니다');
+          } else {
+            state.items = items;
+          }
           if (key === 'quotes') requestAnimationFrame(() => fitCardToLongest(true));
           state.error = false;
           draw(key);
