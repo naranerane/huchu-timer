@@ -20,7 +20,7 @@
       --text: #f3f1ed;
     }
     * { box-sizing: border-box; }
-    html { min-height: 100%; background: var(--bg); }
+    html { min-height: 100%; background: var(--bg); overflow-anchor: none; }
     body {
       min-height: 100vh;
       margin: 0;
@@ -98,8 +98,9 @@
       flex-direction: column;
       justify-content: flex-start;
       align-items: stretch;
-      height: 394px;
-      min-height: 394px;
+      height: 640px;
+      min-height: 640px;
+      overflow-anchor: none;
       padding: 25px 29px 18px;
       overflow: hidden;
       border: 1px solid rgba(232, 197, 142, .16);
@@ -127,13 +128,10 @@
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
-      overflow-y: auto;
-      overscroll-behavior: contain;
+      overflow: visible;
       display: grid;
       align-content: safe center;
       justify-items: center;
-      scrollbar-width: thin;
-      scrollbar-color: #67758a transparent;
       padding: 6px 3px;
     }
     .reading-content { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; }
@@ -151,7 +149,7 @@
       font-size: 12px;
       line-height: 1.65;
       text-align: center;
-      overflow-y: auto;
+      overflow: visible;
       overflow-wrap: anywhere;
       word-break: keep-all;
     }
@@ -167,13 +165,16 @@
     .secondary { border: 1px solid rgba(232, 197, 142, .23); background: #242c39; color: #e2d2ba; font-size: 14px; font-weight: 650; }
     .secondary:hover:not(:disabled) { background: #303949; }
     .actions svg { width: 19px; height: 19px; flex: none; }
+    @media (min-width: 481px) and (max-width: 700px) {
+      .reading { height: 760px; min-height: 760px; }
+    }
     @media (max-width: 480px) {
       body { padding: 7px; }
       .app { border-radius: 17px; padding: 17px 12px 15px; }
       .header { padding-bottom: 18px; }
       .tab { gap: 4px; padding: 13px 2px; }
       .tab svg { width: 15px; height: 15px; }
-      .reading { height: 340px; min-height: 340px; padding: 19px 15px 13px; }
+      .reading { height: 920px; min-height: 920px; padding: 19px 15px 13px; }
       .quote { font-size: 18px; line-height: 1.88; }
       .actions { grid-template-columns: minmax(0, 1fr) 90px; gap: 7px; }
       .primary { font-size: 15px; }
@@ -360,6 +361,57 @@
         return records.map(record => ({ text: cleanText(record.text), source: cleanText(record.source || '') }));
       }
 
+
+      let measuredCardWidth = -1;
+
+      // Measure the longest actual text at the current embed width once.
+      // New draws never resize the card or move the action buttons.
+      function fitCardToLongest(force = false) {
+        const quoteRecords = states.quotes.items;
+        if (!quoteRecords || !quoteRecords.length) return;
+        const boxWidth = Math.round(panel.getBoundingClientRect().width);
+        if (!force && boxWidth === measuredCardWidth) return;
+        const style = getComputedStyle(panel);
+        const contentWidth = Math.max(180, panel.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 8);
+        const probe = document.createElement('div');
+        probe.className = 'reading-content';
+        Object.assign(probe.style, {
+          position: 'fixed', top: '-10000px', left: '-10000px',
+          width: contentWidth + 'px', visibility: 'hidden', pointerEvents: 'none'
+        });
+        const sample = document.createElement('blockquote');
+        sample.className = 'quote';
+        probe.append(sample);
+        document.body.append(probe);
+        let longestQuote = 0;
+        for (const record of quoteRecords) {
+          sample.textContent = record.text;
+          longestQuote = Math.max(longestQuote, sample.scrollHeight);
+        }
+        let longestVerse = 0;
+        const scriptures = [...(states.gospel.items || []), ...(states.proverbs.items || [])];
+        const candidates = scriptures.slice().sort((a, b) => b.text.length - a.text.length).slice(0, 80);
+        for (const record of candidates) {
+          sample.textContent = record.text;
+          longestVerse = Math.max(longestVerse, sample.scrollHeight);
+        }
+        probe.remove();
+        const cardPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        const quoteNeeds = longestQuote + cardPadding + 74 + 28 + 16;
+        const verseNeeds = longestVerse + cardPadding + 115 + 28 + 16;
+        const minimum = window.innerWidth <= 480 ? 920 : window.innerWidth <= 700 ? 760 : 640;
+        const height = Math.ceil(Math.max(minimum, quoteNeeds, verseNeeds));
+        panel.style.height = height + 'px';
+        panel.style.minHeight = height + 'px';
+        measuredCardWidth = boxWidth;
+      }
+
+      window.addEventListener('resize', () => {
+        if (Math.round(panel.getBoundingClientRect().width) !== measuredCardWidth) {
+          requestAnimationFrame(() => fitCardToLongest(true));
+        }
+      });
+
       function setMessage(text) {
         const message = document.createElement('p');
         message.className = 'message';
@@ -448,6 +500,7 @@
         state.promise = fetchItems(key).then(items => {
           state.items = items;
           if (key !== 'quotes') state.chapters = buildChapters(items);
+          if (key === 'quotes') requestAnimationFrame(() => fitCardToLongest(true));
           state.error = false;
           draw(key);
         }).catch(error => {
@@ -604,6 +657,8 @@
       });
 
       selectTab('gospel');
+      ensureLoaded('quotes');
+      ensureLoaded('proverbs');
     })();
   </script>
 </body>
