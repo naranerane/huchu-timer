@@ -98,8 +98,8 @@
       flex-direction: column;
       justify-content: flex-start;
       align-items: stretch;
-      height: 640px;
-      min-height: 640px;
+      height: 360px;
+      min-height: 360px;
       overflow-anchor: none;
       padding: 25px 29px 18px;
       overflow: hidden;
@@ -116,9 +116,9 @@
       width: 100%;
       margin: 0;
       color: var(--text);
-      font-size: clamp(17px, 3vw, 21px);
+      font-size: clamp(17px, 2.65vw, 19px);
       font-weight: 540;
-      line-height: 1.98;
+      line-height: 1.85;
       letter-spacing: -.025em;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
@@ -136,12 +136,12 @@
     }
     .reading-content { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; }
     .source {
-      flex: 0 0 74px;
+      flex: 0 0 62px;
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
-      max-height: 74px;
+      max-height: 62px;
       margin: 0;
       padding: 12px 6px 1px;
       border-top: 1px solid var(--line);
@@ -166,7 +166,7 @@
     .secondary:hover:not(:disabled) { background: #303949; }
     .actions svg { width: 19px; height: 19px; flex: none; }
     @media (min-width: 481px) and (max-width: 700px) {
-      .reading { height: 760px; min-height: 760px; }
+      .reading { height: 440px; min-height: 440px; }
     }
     @media (max-width: 480px) {
       body { padding: 7px; }
@@ -174,8 +174,8 @@
       .header { padding-bottom: 18px; }
       .tab { gap: 4px; padding: 13px 2px; }
       .tab svg { width: 15px; height: 15px; }
-      .reading { height: 920px; min-height: 920px; padding: 19px 15px 13px; }
-      .quote { font-size: 18px; line-height: 1.88; }
+      .reading { height: 490px; min-height: 490px; padding: 19px 15px 13px; }
+      .quote { font-size: 17px; line-height: 1.75; }
       .actions { grid-template-columns: minmax(0, 1fr) 90px; gap: 7px; }
       .primary { font-size: 15px; }
     }
@@ -397,9 +397,9 @@
         }
         probe.remove();
         const cardPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-        const quoteNeeds = longestQuote + cardPadding + 74 + 28 + 16;
+        const quoteNeeds = longestQuote + cardPadding + 62 + 28 + 16;
         const verseNeeds = longestVerse + cardPadding + 115 + 28 + 16;
-        const minimum = window.innerWidth <= 480 ? 920 : window.innerWidth <= 700 ? 760 : 640;
+        const minimum = window.innerWidth <= 480 ? 490 : window.innerWidth <= 700 ? 440 : 360;
         const height = Math.ceil(Math.max(minimum, quoteNeeds, verseNeeds));
         panel.style.height = height + 'px';
         panel.style.minHeight = height + 'px';
